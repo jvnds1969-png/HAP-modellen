@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="nl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Altrio Modelnavigator</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=boska@500,700&display=swap" rel="stylesheet">
+  <style>
+    :root, [data-theme="light"] {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: .25rem; --space-2: .5rem; --space-3: .75rem; --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem; --space-16: 4rem;
+      --color-bg:#f7f6f2; --color-surface:#f9f8f5; --color-surface-2:#fbfbf9; --color-surface-offset:#f3f0ec; --color-border:#d4d1ca; --color-divider:#dcd9d5;
+      --color-text:#28251d; --color-text-muted:#6f6d67; --color-text-faint:#9f9c95; --color-text-inverse:#f9f8f4;
+      --color-primary:#01696f; --color-primary-hover:#0c4e54; --color-primary-highlight:#cedcd8;
+      --color-success:#437a22; --color-warning:#964219; --color-blue:#006494; --color-purple:#7a39bb;
+      --radius-sm:.5rem; --radius-md:.75rem; --radius-lg:1rem; --radius-xl:1.25rem; --radius-full:9999px;
+      --shadow-sm:0 1px 2px oklch(0.2 0.01 80 / 0.06); --shadow-md:0 8px 24px oklch(0.2 0.01 80 / 0.08); --shadow-lg:0 16px 40px oklch(0.2 0.01 80 / 0.12);
+      --font-display:'Boska', Georgia, serif; --font-body:'Satoshi', Inter, sans-serif;
+      --content:1280px;
+    }
+    [data-theme="dark"] {
+      --color-bg:#171614; --color-surface:#1c1b19; --color-surface-2:#201f1d; --color-surface-offset:#1d1c1a; --color-border:#393836; --color-divider:#262523;
+      --color-text:#cdccca; --color-text-muted:#9c9a96; --color-text-faint:#6d6b67; --color-text-inverse:#2b2a28;
+      --color-primary:#4f98a3; --color-primary-hover:#227f8b; --color-primary-highlight:#313b3b;
+      --color-success:#6daa45; --color-warning:#bb653b; --color-blue:#5591c7; --color-purple:#a86fdf;
+      --shadow-sm:0 1px 2px rgba(0,0,0,.2); --shadow-md:0 8px 24px rgba(0,0,0,.28); --shadow-lg:0 16px 40px rgba(0,0,0,.36);
+    }
+    *,:before,:after{box-sizing:border-box} html{-webkit-text-size-adjust:none;text-size-adjust:none;scroll-behavior:smooth} body{margin:0;font-family:var(--font-body);font-size:var(--text-base);line-height:1.55;background:var(--color-bg);color:var(--color-text)}
+    h1,h2,h3{line-height:1.08;margin:0} p{margin:0;max-width:72ch} button,input,select{font:inherit} button{cursor:pointer;border:none} a{color:inherit}
+    .app{min-height:100dvh;display:grid;grid-template-columns:320px 1fr}
+    .sidebar{position:sticky;top:0;height:100dvh;overflow:auto;background:linear-gradient(180deg,var(--color-surface),var(--color-surface-2));border-right:1px solid var(--color-border);padding:var(--space-6)}
+    .main{min-width:0}
+    .brand{display:flex;align-items:center;gap:var(--space-3);margin-bottom:var(--space-8)}
+    .logo{width:42px;height:42px;border-radius:14px;background:var(--color-primary-highlight);color:var(--color-primary);display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+    .logo svg{width:26px;height:26px}
+    .brand h1{font-size:var(--text-lg);font-family:var(--font-display)}
+    .brand p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .side-group{display:grid;gap:var(--space-3);margin-bottom:var(--space-8)}
+    .segmented{display:grid;grid-template-columns:1fr;gap:var(--space-2)}
+    .segmented button,.chip,.tab{padding:.85rem 1rem;border-radius:var(--radius-lg);background:transparent;border:1px solid transparent;text-align:left;color:var(--color-text-muted);transition:.18s ease}
+    .segmented button.active,.segmented button:hover,.tab.active,.chip.active{background:var(--color-primary-highlight);border-color:color-mix(in oklab,var(--color-primary) 18%, var(--color-border));color:var(--color-primary)}
+    .mini-label{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint)}
+    .toggle-row{display:flex;gap:var(--space-2);flex-wrap:wrap}
+    .chip{padding:.65rem .85rem;background:var(--color-surface-offset);border-color:var(--color-border)}
+    .hero{padding:clamp(1.5rem,3vw,3rem);border-bottom:1px solid var(--color-divider);background:radial-gradient(circle at top right,color-mix(in oklab,var(--color-primary) 12%, transparent),transparent 35%), linear-gradient(180deg,var(--color-surface-2),transparent)}
+    .hero-inner{max-width:var(--content);margin:0 auto;display:grid;grid-template-columns:1.1fr .9fr;gap:var(--space-8);align-items:start}
+    .eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;border-radius:var(--radius-full);background:var(--color-primary-highlight);color:var(--color-primary);font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;margin-bottom:var(--space-4)}
+    .hero h2{font-family:var(--font-display);font-size:var(--text-xl);margin-bottom:var(--space-4)}
+    .hero p{color:var(--color-text-muted)}
+    .summary{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--space-3)}
+    .metric{background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-5);box-shadow:var(--shadow-sm)}
+    .metric strong{display:block;font-size:var(--text-lg);font-variant-numeric:tabular-nums lining-nums}
+    .metric span{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .content{max-width:var(--content);margin:0 auto;padding:var(--space-8) clamp(1rem,3vw,2rem) var(--space-16);display:grid;gap:var(--space-8)}
+    .toolbar{display:flex;flex-wrap:wrap;gap:var(--space-3);align-items:center;justify-content:space-between}
+    .search{display:flex;align-items:center;gap:.75rem;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-full);padding:.9rem 1rem;min-width:min(100%,420px);box-shadow:var(--shadow-sm)}
+    .search input{border:none;outline:none;background:transparent;width:100%;color:var(--color-text)}
+    .actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+    .ghost,.primary{padding:.85rem 1rem;border-radius:var(--radius-full);border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-text)}
+    .primary{background:var(--color-primary);border-color:var(--color-primary);color:var(--color-text-inverse)} .primary:hover{background:var(--color-primary-hover)}
+    .panel{background:var(--color-surface);border:1px solid var(--color-border);border-radius:calc(var(--radius-xl) + 2px);box-shadow:var(--shadow-sm);overflow:hidden}
+    .panel-header{padding:var(--space-6);display:flex;justify-content:space-between;gap:var(--space-4);align-items:start;border-bottom:1px solid var(--color-divider)}
+    .panel-header h3{font-size:var(--text-lg)} .panel-header p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .cards{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--space-4);padding:var(--space-6)}
+    .card{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5);display:grid;gap:var(--space-3)}
+    .card .kicker{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint)}
+    .card h4{font-size:var(--text-base)} .card p,.card li{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .card ul{margin:0;padding-left:1.1rem;display:grid;gap:.3rem}
+    .pill-row{display:flex;gap:.5rem;flex-wrap:wrap}
+    .pill{font-size:var(--text-xs);padding:.35rem .55rem;border-radius:var(--radius-full);background:var(--color-surface-offset);border:1px solid var(--color-border);color:var(--color-text-muted)}
+    .highlight{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-4);padding:0 var(--space-6) var(--space-6)}
+    .focus-box{background:linear-gradient(180deg,var(--color-surface-offset),transparent);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-5)}
+    .focus-box h4{margin-bottom:var(--space-3)} .focus-box p{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .timeline{display:grid;gap:var(--space-3)}
+    .timeline div{padding:var(--space-4);border-radius:var(--radius-lg);background:var(--color-surface-2);border:1px solid var(--color-border)}
+    .timeline strong{display:block;margin-bottom:.35rem}
+    .compare{overflow:auto;padding:0 var(--space-6) var(--space-6)}
+    table{width:100%;border-collapse:separate;border-spacing:0} th,td{padding:1rem;vertical-align:top;border-bottom:1px solid var(--color-divider);text-align:left} th{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.08em;color:var(--color-text-faint);background:var(--color-surface)} td{font-size:var(--text-sm)}
+    .empty{padding:var(--space-10);text-align:center;color:var(--color-text-muted)}
+    .footer-note{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .mobile-top{display:none}
+    @media (max-width: 1080px){.app{grid-template-columns:1fr}.sidebar{display:none}.mobile-top{display:flex;position:sticky;top:0;z-index:20;background:color-mix(in oklab,var(--color-bg) 88%, transparent);backdrop-filter:blur(18px);border-bottom:1px solid var(--color-divider);padding:var(--space-3) var(--space-4);align-items:center;justify-content:space-between}.hero-inner,.summary,.cards,.highlight{grid-template-columns:1fr}}
+    @media (max-width: 700px){.toolbar{align-items:stretch}.actions{width:100%}.ghost,.primary{flex:1}.panel-header{flex-direction:column}.content{padding-top:var(--space-6)}}
+  </style>
+</head>
+<body>
+  <a href="#inhoud" class="sr-only">Ga naar inhoud</a>
+  <div class="mobile-top">
+    <button class="ghost" id="openDrawer" aria-label="Open navigatie">Menu</button>
+    <strong>Altrio Modelnavigator</strong>
+    <button class="ghost" data-theme-toggle aria-label="Wijzig thema">🌙</button>
+  </div>
+  <div class="app">
+    <aside class="sidebar" id="drawer">
+      <div class="brand">
+        <div class="logo" aria-label="Altrio logo">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 17.5 12 4l7 13.5"></path>
+            <path d="M8.7 12h6.6"></path>
+            <path d="M10.3 15.2h3.4"></path>
+          </svg>
+        </div>
+        <div>
+          <h1>Altrio Modelnavigator</h1>
+          <p>Ondersteuningsvormen begrijpelijk gemaakt.</p>
+        </div>
+      </div>
+
+      <section class="side-group">
+        <div class="mini-label">Kies een model</div>
+        <div class="segmented" id="modelTabs"></div>
+      </section>
+
+      <section class="side-group">
+        <div class="mini-label">Snel filteren</div>
+        <div class="toggle-row" id="audienceFilters"></div>
+      </section>
+
+      <section class="side-group">
+        <div class="mini-label">Wat zie je hier?</div>
+        <p style="font-size:var(--text-sm); color:var(--color-text-muted)">Deze omgeving helpt een niet-arts om per model te begrijpen: welke inkomstenstromen bestaan, wat individueel is, wat op praktijkniveau zit, en waar Altrio potentieel kan ondersteunen.</p>
+      </section>
+
+      <section class="side-group">
+        <div class="mini-label">Weergave</div>
+        <button class="ghost" data-theme-toggle aria-label="Wijzig thema">🌙 Wissel licht/donker</button>
+      </section>
+    </aside>
+
+    <main class="main" id="inhoud">
+      <section class="hero">
+        <div class="hero-inner">
+          <div>
+            <div class="eyebrow">Strategische verkenner voor Altrio</div>
+            <h2 id="heroTitle">Laad model…</h2>
+            <p id="heroText"></p>
+          </div>
+          <div class="summary" id="summaryCards"></div>
+        </div>
+      </section>
+
+      <section class="content">
+        <div class="toolbar">
+          <label class="search" aria-label="Zoek in ondersteuningsvormen">
+            <span>🔎</span>
+            <input id="searchInput" type="search" placeholder="Zoek op GMD, verpleegkundige, RIZIV, controle…" />
+          </label>
+          <div class="actions">
+            <button class="ghost tab active" data-view="cards">Kaarten</button>
+            <button class="ghost tab" data-view="compare">Vergelijking</button>
+            <button class="primary" id="focusAltrio">Toon Altrio-kansen</button>
+          </div>
+        </div>
+
+        <section class="panel" id="cardsView">
+          <div class="panel-header">
+            <div>
+              <h3>Ondersteuningsvormen per niveau</h3>
+              <p>Gesorteerd zodat een niet-arts snel ziet wat voor de individuele arts geldt en wat op praktijkniveau speelt.</p>
+            </div>
+            <div class="pill-row" id="metaPills"></div>
+          </div>
+          <div class="cards" id="cardsGrid"></div>
+          <div class="highlight">
+            <div class="focus-box">
+              <h4>Hoe dit model werkt</h4>
+              <p id="howItWorks"></p>
+            </div>
+            <div class="focus-box">
+              <h4>Waar Altrio het verschil kan maken</h4>
+              <div class="timeline" id="altrioOpportunities"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel" id="compareView" hidden>
+          <div class="panel-header">
+            <div>
+              <h3>Compacte vergelijking</h3>
+              <p>Een snelle leeslaag voor management, business development en projectwerking.</p>
+            </div>
+          </div>
+          <div class="compare">
+            <table>
+              <thead>
+                <tr><th>Element</th><th>Klassiek</th><th>New Deal</th><th>Forfaitair</th></tr>
+              </thead>
+              <tbody id="compareBody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <p class="footer-note">Tip: gebruik deze navigator als voorbereidende gespreksbasis om te beslissen welke Altrio-diensten relevant zijn per huisartsprofiel of praktijktype.</p>
+      </section>
+    </main>
+  </div>
+
+<script>
+const models = {
+  klassiek: {
+    label: 'Prestatiegericht',
+    short: 'Klassiek model',
+    intro: 'De arts verdient vooral per prestatie. Daarnaast bestaan er individuele premies, GMD-inkomsten en enkele praktijkgerichte subsidies of loonkoststeunen.',
+    metrics: [
+      ['Per prestatie','Hoofdstroom inkomsten'],
+      ['GMD', 'Belangrijke vaste jaarinkomst'],
+      ['Controle', 'Sterk digitaal gestuurd']
+    ],
+    tags:['individuele arts','praktijk','digitale controle'],
+    how:'Dit model steunt op verrichtingen, aangevuld met vaste premies en GMD-vergoedingen. Het vraagt goede registratie, correcte software-inrichting en actief premiebeheer.',
+    opportunities:[
+      ['Premiecaptatie','Screen welke RIZIV- en Vlaamse tegemoetkomingen vandaag niet volledig benut worden.'],
+      ['GMD-beheer','Ondersteun opschoning, activatie en opvolging van GMD-populaties.'],
+      ['Procesondersteuning','Verminder administratieve belasting via tele-onthaal, gedeelde administratie en digitale flows.']
+    ],
+    items:[
+      {title:'Sociaal statuut', level:'Per arts', type:'inkomst', instantie:'RIZIV', bedrag:'€ 6.243,59 volledig / € 2.945,25 gedeeltelijk / € 8.403,62 HAIO', doel:'Aanvullend pensioen en/of gewaarborgd inkomen.', controle:'Automatische evaluatie via MyRIZIV, op basis van activiteit en conventiestatus.'},
+      {title:'Geïntegreerde praktijkpremie', level:'Per arts', type:'digitalisering', instantie:'RIZIV', bedrag:'Variabel forfait', doel:'Steun voor eHealth, EPD-gebruik, eFact, eAttest, Sumehr en kwaliteit.', controle:'Software meet harde drempels en rapporteert automatisch.'},
+      {title:'GMD-vergoeding', level:'Per arts', type:'inkomst', instantie:'RIZIV via mutualiteiten', bedrag:'Ca. € 36–37 per patiënt per jaar', doel:'Vergoeding voor dossierbeheer, preventie en chronische opvolging.', controle:'Volledig digitaal via eGMD; strikte controle en automatische verlenging bij contact.'},
+      {title:'Tegemoetkoming loonkost', level:'Per praktijk', type:'team', instantie:'Vlaamse overheid', bedrag:'Tot € 7.400 per arts/jaar, of € 8.200 bij navorming', doel:'Aanwerving van praktijkverpleegkundige of administratieve medewerker stimuleren.', controle:'Digitale aanvraag met contractcontrole.'},
+      {title:'Projectsubsidies toegankelijke huisartsgeneeskunde', level:'Per praktijk', type:'project', instantie:'Departement Zorg', bedrag:'€ 34.000 per jaar, max. 24 maanden', doel:'Pilootprojecten rond werkdrukverlaging en nieuwe organisatievormen.', controle:'Strenge selectie, monitoring en begeleiding.'}
+    ]
+  },
+  newdeal: {
+    label: 'New Deal',
+    short: 'Hybride model',
+    intro: 'Dit model combineert prestaties met populatiefinanciering. Het GMD wordt hier de sleutel tot bijkomende kwartaalforfaits en extra teamfinanciering.',
+    metrics: [
+      ['Hybride','Prestatie + forfait'],
+      ['GMD', 'Sleutel tot capitaties'],
+      ['Teamwerking', 'Sterk gestimuleerd']
+    ],
+    tags:['GMD-gedreven','teamfinanciering','praktijkgroei'],
+    how:'New Deal beloont niet alleen consultaties, maar ook georganiseerde praktijkvoering en populatiebeheer. Hoe beter de praktijk haar GMD-populatie en team organiseert, hoe sterker de structurele financiering.',
+    opportunities:[
+      ['GMD-activatie','Help praktijken systematisch patiënten met GMD in kaart te brengen en te activeren.'],
+      ['Praktijkverpleegkundige','Bied implementatiepakketten rond taakverdeling, protocollen en roosters.'],
+      ['Praktijkmanagement','Ondersteun HR, overlegstructuren en rapportering als externe of gedeelde manager.']
+    ],
+    items:[
+      {title:'Sociaal statuut', level:'Per arts', type:'inkomst', instantie:'RIZIV', bedrag:'Zelfde logica als klassiek model', doel:'Aanvullend pensioen / inkomensbescherming.', controle:'Automatische evaluatie via RIZIV.'},
+      {title:'Geïntegreerde praktijkpremie', level:'Per arts', type:'digitalisering', instantie:'RIZIV', bedrag:'Zelfde logica als klassiek model', doel:'Digitale praktijkvoering en kwaliteitsverbetering.', controle:'Automatische meting via software.'},
+      {title:'Klassieke GMD-vergoeding', level:'Per arts', type:'inkomst', instantie:'RIZIV / mutualiteiten', bedrag:'Ca. € 36–37 per patiënt per jaar', doel:'Blijvende vergoeding voor dossierbeheer.', controle:'Digitale eGMD-werking en strikte controle.'},
+      {title:'Capitatiefinanciering per GMD-patiënt', level:'Per arts/praktijk', type:'inkomst', instantie:'RIZIV / mutualiteiten', bedrag:'Ca. € 14,22 tot € 56,90 per kwartaal', doel:'Financiering voor continue zorg per patiënt met actief GMD.', controle:'Automatisch gekoppeld aan GMD-status.'},
+      {title:'Premie praktijkverpleegkundige', level:'Per praktijk', type:'team', instantie:'RIZIV', bedrag:'Bv. € 21.104,05/jaar bij 1.000 patiënten en 12 u/week', doel:'Chronische zorg, preventie, triage en protocollen.', controle:'Voorafgaande goedkeuring en nadien pro rata uitbetaling via ProGezondheid.'},
+      {title:'Premie praktijkmanagement', level:'Per praktijk', type:'organisatie', instantie:'RIZIV', bedrag:'Bv. € 2.693 per kwartaal voor gemiddelde praktijk', doel:'Logistiek, HR, coördinatie en overleg ondersteunen.', controle:'Geïntegreerd in New Deal-contract.'}
+    ]
+  },
+  forfaitair: {
+    label: 'Forfaitair',
+    short: 'Wijkgezondheidscentrum',
+    intro: 'De praktijk krijgt een vast bedrag per ingeschreven patiënt. Niet het aantal prestaties, maar de ingeschreven populatie staat centraal.',
+    metrics: [
+      ['Forfait', 'Maandelijkse patiëntfinanciering'],
+      ['Drempelvrij', 'Zorg zonder betaling per contact'],
+      ['Praktijkniveau', 'Sterk collectief model']
+    ],
+    tags:['ingeschreven populatie','wijkzorg','integraal model'],
+    how:'Het forfaitaire model verschuift de logica van individuele prestaties naar populatieverantwoordelijkheid. De praktijk organiseert geïntegreerde zorg voor een ingeschreven groep patiënten.',
+    opportunities:[
+      ['Populatiebeheer','Ondersteun inschrijving, segmentatie en opvolging van patiëntengroepen.'],
+      ['Teamcoördinatie','Help medische huizen met planning, data-overzicht en capaciteitsinzet.'],
+      ['Wijkgerichte ondersteuning','Bouw tools rond bereikbaarheid, outreach en integrale eerstelijnscoördinatie.']
+    ],
+    items:[
+      {title:'Sociaal statuut', level:'Per arts', type:'inkomst', instantie:'RIZIV', bedrag:'Zelfde principes als andere artsen', doel:'Aanvullend pensioen / inkomensbescherming.', controle:'Automatische evaluatie via MyRIZIV.'},
+      {title:'Geïntegreerde praktijkpremie', level:'Per arts', type:'digitalisering', instantie:'RIZIV', bedrag:'Zelfde logica als andere modellen', doel:'Digitale dossiervoering en kwaliteit.', controle:'Geautomatiseerde meting via software.'},
+      {title:'GMD-concept ingebakken', level:'Per praktijk', type:'organisatie', instantie:'RIZIV / mutualiteiten', bedrag:'Geen aparte lijn, vervat in forfait', doel:'Dossierbeheer loopt mee in de inschrijving en forfaitaire financiering.', controle:'Harmonisatie in evolutie, maar betaling blijft forfaitair.'},
+      {title:'Patiëntenforfait', level:'Per praktijk', type:'inkomst', instantie:'RIZIV via mutualiteiten', bedrag:'Maandelijks vast bedrag per patiënt; voor verpleging ruwweg ± € 15/patiënt/maand', doel:'Integrale eerstelijnszorg kosteloos en drempelvrij aanbieden.', controle:'Strikte controle via inschrijvingsdocument en specifieke tarifering.'},
+      {title:'Cumulbeperking met loonkostpremies', level:'Per praktijk', type:'controle', instantie:'RIZIV / regelgeving', bedrag:'Niet cumuleerbaar voor verpleging met Impulseo-achtige steun', doel:'Dubbele financiering vermijden.', controle:'Structurele controle via financieringsregime.'}
+    ]
+  }
+};
+
+const compareRows = [
+  ['Basale logica','Per prestatie','Prestatie + populatieforfait','Vast bedrag per ingeschreven patiënt'],
+  ['GMD','Aparte belangrijke jaarvergoeding','Aparte vergoeding én sleutel voor capitaties','Niet apart vergoed, zit in forfaitlogica'],
+  ['Teamfinanciering','Beperkt, via loonkoststeun/projecten','Sterk uitgebouwd met verpleegkundige en managementpremies','Collectief ingebakken in praktijkfinanciering'],
+  ['Beste Altrio-insteek','Premiecaptatie en admin-ontlasting','Praktijktransformatie en GMD-activatie','Populatiebeheer en teamcoördinatie']
+];
+
+const state = { model:'klassiek', query:'', filter:'alle', view:'cards', showFocus:false };
+const modelTabs = document.getElementById('modelTabs');
+const audienceFilters = document.getElementById('audienceFilters');
+const heroTitle = document.getElementById('heroTitle');
+const heroText = document.getElementById('heroText');
+const summaryCards = document.getElementById('summaryCards');
+const metaPills = document.getElementById('metaPills');
+const cardsGrid = document.getElementById('cardsGrid');
+const howItWorks = document.getElementById('howItWorks');
+const altrioOpportunities = document.getElementById('altrioOpportunities');
+const compareBody = document.getElementById('compareBody');
+
+const filters = [
+  ['alle','Alles'],['Per arts','Per arts'],['Per praktijk','Per praktijk'],['Per arts/praktijk','Gemengd niveau']
+];
+
+function renderTabs(){
+  modelTabs.innerHTML = Object.entries(models).map(([key,model]) => `<button class="${state.model===key?'active':''}" data-model="${key}"><strong>${model.label}</strong><br><span style="font-size:var(--text-xs)">${model.short}</span></button>`).join('');
+  modelTabs.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{state.model=btn.dataset.model; render();});
+}
+
+function renderFilters(){
+  audienceFilters.innerHTML = filters.map(([key,label])=>`<button class="chip ${state.filter===key?'active':''}" data-filter="${key}">${label}</button>`).join('');
+  audienceFilters.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{state.filter=btn.dataset.filter; renderCards(); renderFilters();});
+}
+
+function renderHero(){
+  const model = models[state.model];
+  heroTitle.textContent = `${model.label}: ${model.short}`;
+  heroText.textContent = model.intro;
+  summaryCards.innerHTML = model.metrics.map(([strong,span])=>`<div class="metric"><strong>${strong}</strong><span>${span}</span></div>`).join('');
+  metaPills.innerHTML = model.tags.map(tag=>`<span class="pill">${tag}</span>`).join('');
+  howItWorks.textContent = model.how;
+  altrioOpportunities.innerHTML = model.opportunities.map(([t,d])=>`<div><strong>${t}</strong><span style="color:var(--color-text-muted); font-size:var(--text-sm)">${d}</span></div>`).join('');
+}
+
+function renderCards(){
+  const q = state.query.toLowerCase().trim();
+  let items = models[state.model].items.filter(item => {
+    const filterOk = state.filter === 'alle' || item.level === state.filter;
+    const text = Object.values(item).join(' ').toLowerCase();
+    const searchOk = !q || text.includes(q);
+    return filterOk && searchOk;
+  });
+
+  if(state.showFocus){
+    items = items.filter(item => ['team','organisatie','digitalisering','project'].includes(item.type) || item.title.toLowerCase().includes('gmd'));
+  }
+
+  if(!items.length){
+    cardsGrid.innerHTML = `<div class="empty" style="grid-column:1/-1">Geen elementen gevonden voor deze combinatie van filter en zoekterm.</div>`;
+    return;
+  }
+
+  cardsGrid.innerHTML = items.map(item => `
+    <article class="card">
+      <div class="kicker">${item.level} · ${item.instantie}</div>
+      <h4>${item.title}</h4>
+      <div class="pill-row"><span class="pill">${item.type}</span><span class="pill">${item.bedrag}</span></div>
+      <ul>
+        <li><strong>Doel:</strong> ${item.doel}</li>
+        <li><strong>Controle:</strong> ${item.controle}</li>
+      </ul>
+    </article>`).join('');
+  }
+
+function renderCompare(){
+  compareBody.innerHTML = compareRows.map(row => `<tr>${row.map((cell,i)=>`<${i===0?'th':'td'}>${cell}</${i===0?'th':'td'}>`).join('')}</tr>`).join('');
+}
+
+function render(){
+  renderTabs();
+  renderFilters();
+  renderHero();
+  renderCards();
+  renderCompare();
+}
+
+render();
+
+document.getElementById('searchInput').addEventListener('input', e=>{state.query=e.target.value; renderCards();});
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{
+  state.view=btn.dataset.view;
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active', t===btn));
+  document.getElementById('cardsView').hidden = state.view !== 'cards';
+  document.getElementById('compareView').hidden = state.view !== 'compare';
+}));
+document.getElementById('focusAltrio').addEventListener('click',()=>{state.showFocus=!state.showFocus; document.getElementById('focusAltrio').textContent = state.showFocus ? 'Toon alles' : 'Toon Altrio-kansen'; renderCards();});
+
+document.querySelectorAll('[data-theme-toggle]').forEach(btn=>btn.addEventListener('click',()=>{
+  const root=document.documentElement; const next=root.getAttribute('data-theme')==='dark'?'light':'dark'; root.setAttribute('data-theme',next);
+}));
+
+document.getElementById('openDrawer')?.addEventListener('click',()=>{
+  const drawer=document.getElementById('drawer');
+  const visible=getComputedStyle(drawer).display!=='none';
+  if(visible){drawer.style.display='none';} else {drawer.style.display='block'; drawer.style.position='fixed'; drawer.style.inset='56px 0 0 0'; drawer.style.zIndex='30';}
+});
+</script>
+</body>
+</html>
